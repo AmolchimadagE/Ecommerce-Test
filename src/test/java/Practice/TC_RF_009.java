@@ -1,0 +1,56 @@
+package Practice;
+
+import org.openqa.selenium.By;
+import org.openqa.selenium.WebDriver;
+import org.openqa.selenium.chrome.ChromeDriver;
+import org.testng.Assert;
+import org.testng.annotations.Test;
+
+import java.time.Duration;
+
+public class TC_RF_009 {
+
+    @Test
+    public void verifyRegisteringAccountUsingExistingEmail() {
+
+        // Set path for ChromeDriver (update as needed)
+        System.setProperty("webdriver.chrome.driver", "C:\\Path\\To\\chromedriver.exe");
+
+        WebDriver driver = new ChromeDriver();
+        driver.manage().window().maximize();
+        driver.manage().timeouts().implicitlyWait(Duration.ofSeconds(3));
+
+        // Step 1: Open the Application
+        driver.get("https://tutorialsninja.com/demo/");
+
+        // Step 2: Click on My Account → Register
+        driver.findElement(By.xpath("//span[text()='My Account']")).click();
+        driver.findElement(By.linkText("Register")).click();
+
+        // Step 3: Fill in the registration form with existing account details
+        driver.findElement(By.id("input-firstname")).sendKeys("Arun");
+        driver.findElement(By.id("input-lastname")).sendKeys("Motoori");
+        driver.findElement(By.id("input-email")).sendKeys("amotoori01@gmail.com"); // ✅ Corrected email
+        driver.findElement(By.id("input-telephone")).sendKeys("09246812111");
+        driver.findElement(By.id("input-password")).sendKeys("12345");
+        driver.findElement(By.id("input-confirm")).sendKeys("12345");
+
+        // Step 4: Select Newsletter (optional) and Agree to Policy
+        driver.findElement(By.xpath("//input[@name='newsletter' and @value='1']")).click(); // Subscribe
+        driver.findElement(By.name("agree")).click(); // Agree to Privacy Policy
+
+        // Step 5: Click Continue
+        driver.findElement(By.xpath("//input[@value='Continue']")).click();
+
+        // Step 6: Validate expected warning message
+        String expectedWarningMessage = "Warning: E-Mail Address is already registered!";
+        String actualWarningMessage = driver.findElement(By.xpath("//div[@class='alert alert-danger alert-dismissible']")).getText();
+
+        Assert.assertTrue(actualWarningMessage.contains(expectedWarningMessage), "❌ Test Failed: Warning not displayed correctly");
+
+        System.out.println("✅ Test Passed: Correct warning message is displayed.");
+
+        // Close the browser
+        driver.quit();
+    }
+}
